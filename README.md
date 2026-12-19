@@ -128,11 +128,3 @@ Code0 was used as a planning and implementation assistant throughout the MongoLe
 | Read-only analytics agent | Code0 helped implement the LangGraph schema/generation/validation/execution/insight workflow, retry trace, and recursive pipeline guard. | Pipeline guard tests passed for nested blocked operators, unsupported stages, and automatic result limits; unsafe pipelines are rejected before aggregate execution. |
 | React analytics workspace | Code0 helped build the dataset sidebar, uploader, query prompts/history, execution trace, insight, dynamic visualization, and pipeline viewer. | `docker compose build` ran the Vite production build successfully; chart rendering is split into a lazy-loaded chunk (437.46 kB, below the 500 kB warning threshold). |
 | Docker-first workflow and dependency cleanup | Code0 helped configure Compose services, Docker-only lockfile generation, reproducible `npm ci` images, and address dependency audit findings. | Docker server production and client dependency audits each reported 0 vulnerabilities; the Compose test runner passed all 6 tests across 3 suites. |
-
-## Demonstration
-
-The screenshot above shows the application workspace with an analytics result. No public deployment or live demo URL has been set up yet.
-
-## License
-
-No license has been selected yet. Add a license before allowing reuse or redistribution.
