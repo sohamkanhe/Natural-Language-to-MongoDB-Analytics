@@ -28,17 +28,26 @@
 
 ## Architecture
 
-![MongoLens application architecture](docs/architecture.png)
+```mermaid
+flowchart LR
+  User["User Browser"] -->|"HTTP :5173"| Nginx["Nginx + React/Vite UI"]
+  Nginx -->|"/api/* (600s timeout)"| API["Express API (:5000)"]
 
-`server/src` contains the API, Mongoose models, import/coercion utilities, recursive pipeline guard, and LangGraph workflow. `client/src` contains the responsive analytics workspace and result renderers. Dataset records are stored in generated MongoDB collections; dataset metadata and query sessions live in Mongoose-managed collections.
+  subgraph Server["Node.js Server"]
+    API --> Upload["Multer + csv-parse + coerceData"]
+    API --> Agent["LangGraph Analytics Agent"]
+    Agent -->|"1. Inspect Schema"| DB
+    Agent -->|"2. Generate Pipeline"| Gemini["Google Gemini (gemini-3.8-flash)"]
+    Agent -->|"3. Guard & Execute"| Guard["Pipeline Guard (Read-only, <=500 rows)"]
+    Agent -->|"4. Synthesize Insight"| Gemini
+  end
 
-Generate or refresh the diagram using Docker:
-
-```sh
-docker compose run --rm architecture-diagram
+  Upload -->|"insertMany()"| DB[("MongoDB 7 (:27017)")]
+  Guard -->|"aggregate()"| DB
+  API -->|"Metadata & Sessions"| DB
 ```
 
-The script is `docs/render_architecture.py`; it writes the linked `docs/architecture.png`.
+`server/src` contains the API, Mongoose models, import/coercion utilities, recursive pipeline guard, and LangGraph workflow. `client/src` contains the responsive analytics workspace and result renderers. Dataset records are stored in generated MongoDB collections (`ds_*`); dataset metadata and query sessions live in Mongoose-managed collections.
 
 ## Application screenshot
 
