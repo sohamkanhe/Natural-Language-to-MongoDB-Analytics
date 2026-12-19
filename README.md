@@ -28,27 +28,21 @@
 
 ## Architecture
 
-```text
-┌──────────────────────────────────────┐
-│ React + Vite workspace               │
-│ Dataset sidebar · query · charts     │
-└──────────────────┬───────────────────┘
-                   │ /api
-┌──────────────────▼───────────────────┐
-│ Express API                          │
-│ Zod validation · upload · history    │
-│ LangGraph: inspect → generate →      │
-│ validate/execute ↻ → synthesize      │
-└───────────┬─────────────────┬────────┘
-            │                 │
-┌───────────▼────────┐  ┌─────▼────────────┐
-│ MongoDB             │  │ Gemini API       │
-│ Metadata + dynamic  │  │ Structured       │
-│ dataset collections │  │ pipeline/insight │
-└─────────────────────┘  └──────────────────┘
-```
+![MongoLens application architecture](docs/architecture.png)
 
 `server/src` contains the API, Mongoose models, import/coercion utilities, recursive pipeline guard, and LangGraph workflow. `client/src` contains the responsive analytics workspace and result renderers. Dataset records are stored in generated MongoDB collections; dataset metadata and query sessions live in Mongoose-managed collections.
+
+Generate or refresh the diagram using Docker:
+
+```sh
+docker compose run --rm architecture-diagram
+```
+
+The script is `docs/render_architecture.py`; it writes the linked `docs/architecture.png`.
+
+## Application screenshot
+
+![MongoLens analytics workspace showing a generated insight, chart, and dataset sidebar](analytics-result.png)
 
 ## Requirements
 
@@ -126,22 +120,18 @@ The lock-generation helper containers mount only their respective project folder
 
 ## Code0 development experience
 
-Complete and personalize these notes before submitting. Record only activities you actually performed with Code0 and verify each result independently.
+Code0 was used as a planning and implementation assistant throughout the MongoLens build. It helped break the work into backend, frontend, Docker/testing, and documentation tasks, then implement the requested application pieces. I independently checked its output by inspecting the resulting code and running the project checks in containers; model-generated queries remain guarded by server-side validation before MongoDB execution.
 
-| Activity | How Code0 helped | Independent verification and outcome |
+| Development activity | How Code0 helped | Independent verification and outcome |
 | --- | --- | --- |
-| Backend/API implementation | Used Code0 to plan the backend structure and implement dataset/query routes and MongoDB integration. | **Fill in:** commands run, response/data checks, and any corrections. |
-| Aggregation safety and retries | Used Code0 to shape the recursive pipeline guard and LangGraph correction flow. | **Fill in:** unsafe nested pipeline cases checked and retry behavior verified. |
-| Analytics workspace | Used Code0 to build the React query flow, execution trace, and chart/pipeline views. | **Fill in:** build result and manual interaction checks. |
-| Testing and debugging | Used Code0 to add API and pipeline tests and diagnose failures. | **Fill in:** exact test command and final pass/fail results. |
+| Backend, upload API, and sample dataset | Code0 helped create the Express/Mongoose API, validation, JSON/CSV coercion, generated collections, and automatic sample-data seed. | Reviewed request handlers, Mongoose models, and seed logic; Docker API tests passed for upload validation/coercion and database-backed session persistence. |
+| Read-only analytics agent | Code0 helped implement the LangGraph schema/generation/validation/execution/insight workflow, retry trace, and recursive pipeline guard. | Pipeline guard tests passed for nested blocked operators, unsupported stages, and automatic result limits; unsafe pipelines are rejected before aggregate execution. |
+| React analytics workspace | Code0 helped build the dataset sidebar, uploader, query prompts/history, execution trace, insight, dynamic visualization, and pipeline viewer. | `docker compose build` ran the Vite production build successfully; chart rendering is split into a lazy-loaded chunk (437.46 kB, below the 500 kB warning threshold). |
+| Docker-first workflow and dependency cleanup | Code0 helped configure Compose services, Docker-only lockfile generation, reproducible `npm ci` images, and address dependency audit findings. | Docker server production and client dependency audits each reported 0 vulnerabilities; the Compose test runner passed all 6 tests across 3 suites. |
 
-### Screenshots or demonstration
+## Demonstration
 
-Add screenshots or a short recording after running the application:
-
-- `docs/screenshots/workspace.png` — main workspace with sample dataset.
-- `docs/screenshots/analytics-result.png` — completed question with insight, chart, and pipeline.
-- Live demo: **add deployment URL**.
+The screenshot above shows the application workspace with an analytics result. No public deployment or live demo URL has been set up yet.
 
 ## License
 

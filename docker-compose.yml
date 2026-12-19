@@ -58,6 +58,18 @@ services:
     profiles:
       - maintenance
 
+  architecture-diagram:
+    image: python:3.12-slim
+    working_dir: /work
+    volumes:
+      - .:/work
+    command:
+      - sh
+      - -c
+      - pip install --quiet pillow && python docs/render_architecture.py
+    profiles:
+      - docs
+
   client:
     build:
       context: ./client
